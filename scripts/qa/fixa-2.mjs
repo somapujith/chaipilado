@@ -1,0 +1,122 @@
+import { launch, newPage, log, BASE } from './onb-lib.mjs';
+import { mkAccount, del, active } from './fixa-lib.mjs';
+const acc = await mkAccount();
+log('account', acc.handle);
+const b = await launch();
+try {
+  const { ctx, p } = await newPage(b, { width: 1280, height: 900 });
+  await ctx.addCookies([{ name: 'cpd_sid', value: acc.sid, url: BASE }]);
+  // ---- skip link
+  await p.goto(`${BASE}/dashboard`, { waitUntil: 'networkidle' });
+  await p.waitForSelector('.dash-main');
+  await p.evaluate(() => document.activeElement?.blur());
+  const seen = [];
+  for (let i = 0; i < 8; i++) {
+    await p.keyboard.press('Tab');
+    seen.push(await active(p));
+    if ((await p.evaluate(() => document.activeElement?.textContent)).includes('Skip to dashboard')) break;
+  }
+  log('tab order up to skip link:', seen);
+  log('skip link box on focus [top,height]', await p.evaluate(() => { const r = document.activeElement.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.height)]; }));
+  await p.keyboard.press('Enter');
+  log('after skip -> focus', await active(p));
+  await p.keyboard.press('Tab');
+  log('next Tab ->', await active(p));
+  // ---- Account
+  await p.goto(`${BASE}/dashboard/account`, { waitUntil: 'networkidle' });
+  await p.click('button:has-text("Update password")');
+  await p.waitForTimeout(200);
+  log('empty password submit -> focus', await active(p));
+  await p.fill('input[autocomplete=current-password] >> nth=0', 'x');
+  await p.fill('input[autocomplete=new-password] >> nth=0', 'short');
+  await p.click('button:has-text("Update password")');
+  await p.waitForTimeout(200);
+  log('short new pw -> focus', await active(p));
+  await p.click('button:has-text("Delete my account")');
+  await p.waitForTimeout(150);
+  log('Delete trigger -> focus', await active(p));
+  await p.focus('button:has-text("Delete forever")');
+  await p.keyboard.press('Enter');
+  await p.waitForTimeout(150);
+  log('Enter on aria-disabled Delete forever -> focus', await active(p), '| ariaDisabled', await p.getAttribute('button:has-text("Delete forever")', 'aria-disabled'));
+  await p.focus('button:has-text("Keep my account")');
+  await p.keyboard.press('Enter');
+  await p.waitForTimeout(150);
+  log('Keep my account -> focus', await active(p));
+  await p.click('button:has-text("Delete my account")');
+  await p.keyboard.type(acc.handle);
+  await p.keyboard.press('Tab');
+  await p.keyboard.type('Wrong-Password-1');
+  await p.keyboard.press('Enter');
+  await p.waitForTimeout(600);
+  log('wrong pw delete -> focus', await active(p), '| err', await p.locator('.dash-danger .field__error').allInnerTexts());
+  // ---- Payments
+  await p.goto(`${BASE}/dashboard/upi`, { waitUntil: 'networkidle' });
+  await p.click('button:has-text("Change")');
+  await p.waitForTimeout(150);
+  log('Change -> focus', await active(p));
+  await p.fill('input[autocomplete=off]', 'bad');
+  await p.focus('button:has-text("Save UPI ID")');
+  await p.keyboard.press('Enter');
+  await p.waitForTimeout(250);
+  log('invalid UPI submit -> focus', await active(p));
+  await p.focus('button:has-text("Cancel")');
+  await p.keyboard.press('Enter');
+  await p.waitForTimeout(150);
+  log('Cancel -> focus', await active(p));
+  await p.click('button:has-text("Change")');
+  await p.fill('input[autocomplete=off]', 'new.name@okaxis');
+  await p.focus('button:has-text("Save UPI ID")');
+  await p.keyboard.press('Enter');
+  await p.waitForTimeout(500);
+  log('Save UPI -> focus', await active(p), '| view', JSON.stringify(await p.locator('.dash-upi-id').innerText().catch(() => '')));
+  await p.fill('input[type=number]', '5');
+  await p.focus('button:has-text("Save price")');
+  await p.keyboard.press('Enter');
+  await p.waitForTimeout(250);
+  log('invalid price -> focus', await active(p));
+  // ---- Page editor
+  await p.goto(`${BASE}/dashboard/page`, { waitUntil: 'networkidle' });
+  for (let i = 0; i < 3; i++) await p.click('button:has-text("Add link")');
+  const inputs = p.locator('.dash-linkrow input');
+  for (let i = 0; i < 3; i++) { await inputs.nth(i * 2).fill(`L${i}`); await inputs.nth(i * 2 + 1).fill(`https://e${i}.com`); }
+  await p.focus('button[aria-label="Remove link 2"]');
+  await p.keyboard.press('Enter');
+  await p.waitForTimeout(200);
+  log('remove middle link -> focus', await active(p), '| rows', await p.locator('.dash-linkrow').count());
+  await p.focus('button[aria-label="Remove link 2"]');
+  await p.keyboard.press('Enter');
+  await p.waitForTimeout(200);
+  log('remove last link -> focus', await active(p));
+  await p.focus('button[aria-label="Remove link 1"]');
+  await p.keyboard.press('Enter');
+  await p.waitForTimeout(200);
+  log('remove only link -> focus', await active(p));
+  log('bg labels', await p.locator('.dash-bgs button').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label'))));
+  log('emoji tabindex', await p.locator('.dash-emojis button').evaluateAll((els) => els.map((e) => e.tabIndex).join(',')));
+  await p.locator('.dash-emojis button[tabindex="0"]').focus();
+  await p.keyboard.press('ArrowRight');
+  await p.keyboard.press('ArrowRight');
+  log('emoji after 2x ArrowRight', await active(p), 'checked', await p.locator('.dash-emojis [aria-checked=true]').getAttribute('aria-label'));
+  await p.keyboard.press('End');
+  log('emoji End', await p.locator('.dash-emojis [aria-checked=true]').getAttribute('aria-label'));
+  await p.keyboard.press('ArrowRight');
+  log('emoji wrap', await p.locator('.dash-emojis [aria-checked=true]').getAttribute('aria-label'));
+  await p.keyboard.press('Tab');
+  log('Tab from emoji group ->', await active(p));
+  await p.keyboard.press('Home');
+  log('bg Home', await p.locator('.dash-bgs [aria-checked=true]').getAttribute('aria-label'));
+  await p.keyboard.press('ArrowDown');
+  log('bg ArrowDown', await p.locator('.dash-bgs [aria-checked=true]').getAttribute('aria-label'));
+  for (let i = 0; i < 8; i++) { await p.focus('button:has-text("Add link")'); await p.keyboard.press('Enter'); }
+  log('add link until max -> focus', await active(p), 'rows', await p.locator('.dash-linkrow').count(), 'aria-disabled', await p.getAttribute('button:has-text("Add link")', 'aria-disabled'));
+  await p.locator('.dash-linkrow').first().locator('input').first().fill('Only label');
+  await p.focus('button:has-text("Save changes")');
+  await p.keyboard.press('Enter');
+  await p.waitForTimeout(300);
+  log('invalid save -> focus', await active(p));
+  log('issues', p.issues);
+} finally {
+  await b.close();
+  log('deleted', await del(acc));
+}

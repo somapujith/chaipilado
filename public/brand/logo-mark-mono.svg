@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="ChaiPilaDo logo">
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="none" stroke="#1F1410" stroke-width="3"/>
+  <path d="M24 21c-4-4 3-6-1-12M32 21c-4-4 3-6-1-13M40 21c-4-4 3-6-1-12" fill="none" stroke="#1F1410" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M14 26h36l-6 28q-.5 2-2.500 2H22.500q-2 0-2.500-2z" fill="none" stroke="#1F1410" stroke-width="3" stroke-linejoin="round"/>
+  <ellipse cx="32" cy="26" rx="18" ry="4.500" fill="none" stroke="#1F1410" stroke-width="3"/>
+  <path d="M32 50c-6-4.500-8-7-8-9.500a4 4 0 0 1 8-.8 4 4 0 0 1 8 .8c0 2.500-2 5-8 9.500z" fill="#1F1410"/>
+</svg>

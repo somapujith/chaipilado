@@ -1,0 +1,84 @@
+/* ChaiPilaDo design tokens — "kulhad counter": warm, tactile, thick ink outlines, offset shadows.
+   Never hard-code colours/spacing in components; use these variables. Light theme only (like BMC). */
+@import '@fontsource-variable/fraunces/full.css';
+@import '@fontsource-variable/dm-sans/index.css';
+@import '@fontsource/mukta/600.css';
+@import '@fontsource/mukta/800.css';
+
+:root {
+  /* ink (warm brown-black) neutral ramp */
+  --ink-900: #1f1410;
+  --ink-800: #33241c;
+  --ink-700: #5a463a;
+  --ink-500: #6f5b50; /* AA on cream/white (>=5.1:1) */
+  --ink-300: #d8cabb;
+  --ink-200: #eadfce;
+  --ink-100: #f6eedf;
+  --ink-50: #fff9ec;
+  --milk: #fffdf6;
+  --white: #ffffff;
+
+  /* accents */
+  --marigold-500: #ffc72c; /* primary brand yellow */
+  --marigold-400: #ffd966;
+  --marigold-300: #ffe699;
+  --marigold-100: #fff3c7;
+  --kulhad-600: #b33c19; /* terracotta — white text 5.9:1, on kulhad-100 4.7:1 */
+  --kulhad-500: #d9532b;
+  --kulhad-100: #fbe0d6;
+  --cardamom-700: #236148; /* green — success */
+  --cardamom-500: #2f7d5b;
+  --cardamom-100: #d8efe3;
+  --rose-500: #e8467c;
+  --sky-300: #9cc5e8;
+
+  /* semantic */
+  --bg: var(--ink-50);
+  --surface: var(--milk);
+  --text: var(--ink-900);
+  --text-muted: var(--ink-700);
+  --border: var(--ink-900);
+  --border-soft: var(--ink-200);
+  --primary: var(--marigold-500);
+  --danger: var(--kulhad-600);
+  --success: var(--cardamom-700);
+  --focus: #1b5fd9;
+
+  /* type */
+  --font-display: 'Fraunces Variable', 'Fraunces', Georgia, serif;
+  --font-body: 'DM Sans Variable', 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-deva: 'Mukta', 'Noto Sans Devanagari', sans-serif;
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.25rem;
+  --fs-xl: 1.563rem;
+  --fs-2xl: 1.953rem;
+  --fs-3xl: clamp(2.2rem, 1.6rem + 2.4vw, 3.052rem);
+  --fs-4xl: clamp(2.7rem, 1.7rem + 4vw, 4.768rem);
+  --fs-5xl: clamp(3.2rem, 1.8rem + 6vw, 6rem);
+
+  /* space (4px base) */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px;
+  --s-6: 32px; --s-7: 48px; --s-8: 64px; --s-9: 96px; --s-10: 128px;
+
+  /* shape + depth: thick ink border + hard offset shadow */
+  --bw: 2px;
+  --r-sm: 8px; --r-md: 14px; --r-lg: 22px; --r-pill: 999px;
+  --shadow-sm: 2px 2px 0 var(--ink-900);
+  --shadow-md: 4px 4px 0 var(--ink-900);
+  --shadow-lg: 8px 8px 0 var(--ink-900);
+
+  /* motion */
+  --dur-fast: 120ms; --dur-base: 220ms; --dur-slow: 420ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --container: 1120px;
+  --container-narrow: 720px;
+  --nav-h: 72px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 0.01ms; --dur-base: 0.01ms; --dur-slow: 0.01ms; }
+}

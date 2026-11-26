@@ -1,0 +1,10 @@
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
+const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })).newPage();
+await p.goto('http://localhost:5173/devraj_codes', { waitUntil: 'networkidle' });
+await p.addStyleTag({ content: 'html{font-size:200% !important}' });
+await p.evaluate(() => { document.querySelector('.creator-bar').classList.add('is-visible'); document.querySelector('.creator-bar').removeAttribute('aria-hidden'); });
+await p.waitForTimeout(1500);
+console.log(await p.evaluate(() => { const bt = document.querySelector('.creator-bar .btn'); const r = bt.getBoundingClientRect(); const bb=document.querySelector('.creator-bar').getBoundingClientRect(); return [bb.top, bb.bottom, innerHeight, bt.scrollWidth, bt.clientWidth, Math.round(r.height), bt.innerText]; }));
+await p.screenshot({ path: '.qa-shots/fixc-bar200.png' });
+await b.close();

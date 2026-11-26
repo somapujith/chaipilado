@@ -1,0 +1,10 @@
+import { chromium } from 'playwright-core';
+const [path='/', w='390'] = process.argv.slice(2);
+const b = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
+const ctx = await b.newContext({ viewport: { width: +w, height: 800 }, isMobile: +w<700, hasTouch: +w<700 });
+const p = await ctx.newPage();
+await p.addInitScript(() => { window.__ls = []; new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__ls.push({ v: e.value, t: Math.round(e.startTime), src: e.sources.map((s) => (s.node?.className || s.node?.nodeName) + ' ' + JSON.stringify(s.previousRect) + '->' + JSON.stringify(s.currentRect)) }); }).observe({ type: 'layout-shift', buffered: true }); });
+await p.goto('http://localhost:5173' + path, { waitUntil: 'networkidle' });
+await p.waitForTimeout(1000);
+console.log(JSON.stringify(await p.evaluate(() => window.__ls), null, 1));
+await b.close();
